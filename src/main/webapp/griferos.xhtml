@@ -1,0 +1,184 @@
+<!-- Vista JSF: Módulo CRUD de Gríferos con consulta en vivo a la API REST de RENIEC (Decolecta) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/plantilla.xhtml">
+
+  <ui:define name="titulo">#{msg['griferos.titulo.pagina']}</ui:define>
+
+  <ui:define name="contenido">
+    <section class="hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-2">
+      <div class="d-flex align-items-center gap-3">
+        <h:graphicImage library="img" name="estacion_ruby_bk.jpg" alt="#{msg['app.empresa']}"
+                        styleClass="rounded-3 shadow-sm border d-none d-sm-block hero-logo"/>
+        <div>
+          <span class="badge text-bg-warning text-dark fw-bold mb-1">
+            <i class="bi bi-geo-alt-fill me-1"></i>#{msg['app.sede']}
+          </span>
+          <h1 class="mb-1">#{msg['griferos.titulo']}</h1>
+          <p class="text-secondary mb-0">#{msg['griferos.subtitulo']}</p>
+        </div>
+      </div>
+      <h:link outcome="/cierre" styleClass="btn btn-light border">
+        <i class="bi bi-plus-circle me-1"></i>#{msg['nav.nuevo']}
+      </h:link>
+    </section>
+
+    <div class="row g-4 fade-in">
+      <!-- Formulario de registro / edición con consulta API RENIEC -->
+      <div class="col-12 col-lg-5">
+        <div class="card card-acento acento-grifero">
+          <div class="card-header">
+            <span class="titulo-producto">
+              <i class="bi #{griferoBean.editando ? 'bi-pencil-square' : 'bi-person-plus'} me-2"></i>
+              #{griferoBean.editando ? msg['griferos.form.editar'] : msg['griferos.form.nuevo']}
+            </span>
+          </div>
+          <div class="card-body">
+            <h:form id="formGrifero">
+              <!-- DNI + Botón Consultar RENIEC vía f:ajax (no exige nombres/apellidos aún) -->
+              <div class="mb-3">
+                <h:outputLabel for="dni" value="#{msg['griferos.campo.dni']}" styleClass="form-label"/>
+                <div class="input-group">
+                  <h:inputText id="dni"
+                               value="#{griferoBean.actual.dni}"
+                               required="true"
+                               requiredMessage="#{msg['val.dni.formato']}"
+                               validatorMessage="#{msg['val.dni.formato']}"
+                               maxlength="8"
+                               styleClass="form-control"
+                               pt:placeholder="#{msg['griferos.campo.dni.placeholder']}"
+                               pt:inputmode="numeric">
+                    <f:validateRegex pattern="^\d{8}$"/>
+                  </h:inputText>
+                  <h:commandButton id="btnConsultarReniec"
+                                   value="#{msg['griferos.btn.buscar_reniec']}"
+                                   action="#{griferoBean.consultarReniec}"
+                                   styleClass="btn btn-primary">
+                    <f:ajax execute="@this dni" render="nombres apellidos msgDni :mensajesGlobales"/>
+                  </h:commandButton>
+                </div>
+                <h:message id="msgDni" for="dni" styleClass="campo-error"/>
+              </div>
+
+              <div class="mb-3">
+                <h:outputLabel for="nombres" value="#{msg['griferos.campo.nombres']}" styleClass="form-label"/>
+                <h:inputText id="nombres"
+                             value="#{griferoBean.actual.nombres}"
+                             required="true"
+                             requiredMessage="#{msg['val.nombres.requerido']}"
+                             styleClass="form-control"
+                             pt:placeholder="#{msg['griferos.campo.nombres.placeholder']}"/>
+                <h:message for="nombres" styleClass="campo-error"/>
+              </div>
+
+              <div class="mb-3">
+                <h:outputLabel for="apellidos" value="#{msg['griferos.campo.apellidos']}" styleClass="form-label"/>
+                <h:inputText id="apellidos"
+                             value="#{griferoBean.actual.apellidos}"
+                             required="true"
+                             requiredMessage="#{msg['val.apellidos.requerido']}"
+                             styleClass="form-control"
+                             pt:placeholder="#{msg['griferos.campo.apellidos.placeholder']}"/>
+                <h:message for="apellidos" styleClass="campo-error"/>
+              </div>
+
+              <div class="mb-3">
+                <h:outputLabel for="turnoHabitual" value="#{msg['griferos.campo.turno']}" styleClass="form-label"/>
+                <h:selectOneMenu id="turnoHabitual"
+                                 value="#{griferoBean.actual.turnoHabitual}"
+                                 styleClass="form-select">
+                  <f:selectItem itemValue="TURNO_1" itemLabel="#{msg['turno.TURNO_1']}"/>
+                  <f:selectItem itemValue="TURNO_2" itemLabel="#{msg['turno.TURNO_2']}"/>
+                  <f:selectItem itemValue="TURNO_3" itemLabel="#{msg['turno.TURNO_3']}"/>
+                </h:selectOneMenu>
+              </div>
+
+              <div class="alert alert-light border small text-secondary py-2 mb-3">
+                <i class="bi bi-info-circle me-1"></i>#{msg['griferos.ayuda.manual']}
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <h:commandButton id="btnCancelarEdicion"
+                                 rendered="#{griferoBean.editando}"
+                                 value="#{msg['griferos.btn.cancelar']}"
+                                 action="#{griferoBean.cancelarEdicion}"
+                                 immediate="true"
+                                 styleClass="btn btn-light border"/>
+
+                <h:commandButton id="btnGuardarGrifero"
+                                 value="#{griferoBean.editando ? msg['griferos.btn.actualizar'] : msg['griferos.btn.guardar']}"
+                                 action="#{griferoBean.guardar}"
+                                 styleClass="btn btn-grifo"/>
+              </div>
+            </h:form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla CRUD de gríferos registrados -->
+      <div class="col-12 col-lg-7">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-people me-2"></i>#{msg['griferos.tabla.titulo']}</span>
+            <span class="badge text-bg-dark">#{griferoBean.griferos.size()}</span>
+          </div>
+
+          <h:panelGroup rendered="#{empty griferoBean.griferos}" layout="block"
+                        styleClass="card-body text-center py-5 text-secondary">
+            <i class="bi bi-person-x display-5 d-block mb-2"></i>
+            <p class="mb-0">#{msg['griferos.vacio']}</p>
+          </h:panelGroup>
+
+          <h:panelGroup rendered="#{not empty griferoBean.griferos}" layout="block" styleClass="table-responsive">
+            <h:form id="formTablaGriferos">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-3">#{msg['griferos.col.dni']}</th>
+                    <th>#{msg['griferos.col.nombre']}</th>
+                    <th class="d-none d-sm-table-cell">#{msg['griferos.col.turno']}</th>
+                    <th class="text-end pe-3">#{msg['griferos.col.acciones']}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ui:repeat value="#{griferoBean.griferos}" var="g">
+                    <tr>
+                      <td class="ps-3 font-monospace fw-semibold">
+                        <h:outputText value="#{g.dni}"/>
+                      </td>
+                      <td>
+                        <h:outputText value="#{g.nombreCompleto}"/>
+                      </td>
+                      <td class="d-none d-sm-table-cell">
+                        <span class="badge text-bg-light border text-dark">
+                          #{localeBean.traducirTurno(g.turnoHabitual)}
+                        </span>
+                      </td>
+                      <td class="text-end pe-3 text-nowrap">
+                        <h:commandLink action="#{griferoBean.editar(g)}"
+                                       styleClass="btn btn-sm btn-outline-primary me-1"
+                                       title="#{msg['griferos.form.editar']}">
+                          <i class="bi bi-pencil-square"></i>
+                        </h:commandLink>
+                        <h:commandLink action="#{griferoBean.eliminar(g.id)}"
+                                       styleClass="btn btn-sm btn-outline-danger"
+                                       title="#{msg['griferos.accion.eliminar']}"
+                                       onclick="return confirm('#{msg['griferos.confirmar.eliminar']}');">
+                          <i class="bi bi-trash3"></i>
+                        </h:commandLink>
+                      </td>
+                    </tr>
+                  </ui:repeat>
+                </tbody>
+              </table>
+            </h:form>
+          </h:panelGroup>
+        </div>
+      </div>
+    </div>
+  </ui:define>
+
+</ui:composition>

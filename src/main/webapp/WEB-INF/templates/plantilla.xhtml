@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Plantilla maestra Facelets: aplica f:view con el Locale de sesión e inyecta contenido común -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      lang="#{localeBean.idioma}">
+<f:view locale="#{localeBean.locale}">
+  <h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>
+      <ui:insert name="titulo">#{msg['app.nombre']}</ui:insert>
+    </title>
+
+    <!-- Bootstrap 5.3 y Bootstrap Icons servidos localmente desde WebJars -->
+    <link rel="stylesheet" href="#{request.contextPath}/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="#{request.contextPath}/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"/>
+    <!-- Hoja de estilos unificada cargada con recurso JSF -->
+    <h:outputStylesheet library="css" name="grifo.css"/>
+  </h:head>
+  <h:body>
+
+    <!-- Barra de navegación compartida (incluye selector de idioma ES/EN) -->
+    <ui:include src="/WEB-INF/templates/fragments/navbar.xhtml"/>
+
+    <!-- Contenido principal inyectado por cada vista -->
+    <main class="container pb-5 contenido-principal">
+      <ui:include src="/WEB-INF/templates/fragments/mensajes.xhtml"/>
+      <ui:insert name="contenido"/>
+    </main>
+
+    <!-- Pie de página corporativo -->
+    <ui:include src="/WEB-INF/templates/fragments/footer.xhtml"/>
+
+    <!-- Scripts de Bootstrap 5.3 -->
+    <script src="#{request.contextPath}/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <ui:insert name="scripts"/>
+  </h:body>
+</f:view>
+</html>

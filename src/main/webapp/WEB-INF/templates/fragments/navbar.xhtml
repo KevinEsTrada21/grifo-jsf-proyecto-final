@@ -1,0 +1,66 @@
+<!-- Fragmento Facelets: barra de navegación principal con selector de idioma ES/EN en vivo -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-grifo sticky-top shadow-sm py-2 no-print">
+    <div class="container">
+      <h:link outcome="/cierre" styleClass="navbar-brand d-flex align-items-center gap-2">
+        <h:graphicImage library="img" name="estacion_ruby_bk.jpg" alt="#{msg['app.empresa']}"
+                        styleClass="rounded-circle border border-2 border-warning shadow-sm brand-logo"/>
+        <div class="d-flex flex-column" style="line-height: 1.15;">
+          <span class="fs-6 fw-bold text-white text-uppercase">#{msg['app.empresa']}</span>
+          <span class="text-warning fw-semibold brand-subtitulo">#{msg['app.subtitulo']}</span>
+        </div>
+      </h:link>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+              aria-controls="menuPrincipal" aria-expanded="false" aria-label="#{msg['app.menu.abrir']}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          <li class="nav-item">
+            <h:link outcome="/cierre"
+                    styleClass="nav-link #{view.viewId eq '/cierre.xhtml' ? 'active' : ''}">
+              <i class="bi bi-plus-circle me-1"></i>#{msg['nav.nuevo']}
+            </h:link>
+          </li>
+          <li class="nav-item">
+            <h:link outcome="/historial"
+                    styleClass="nav-link #{view.viewId eq '/historial.xhtml' or view.viewId eq '/detalle.xhtml' or view.viewId eq '/editar.xhtml' ? 'active' : ''}">
+              <i class="bi bi-clock-history me-1"></i>#{msg['nav.historial']}
+            </h:link>
+          </li>
+          <li class="nav-item">
+            <h:link outcome="/griferos"
+                    styleClass="nav-link #{view.viewId eq '/griferos.xhtml' ? 'active' : ''}">
+              <i class="bi bi-people me-1"></i>#{msg['nav.griferos']}
+            </h:link>
+          </li>
+
+          <!-- Selector de idioma en tiempo de ejecución (SessionScoped LocaleBean) -->
+          <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+            <h:form id="formIdioma" styleClass="d-flex align-items-center gap-1">
+              <span class="text-light opacity-75 small me-1 d-none d-xl-inline">
+                <i class="bi bi-translate me-1"></i>#{msg['app.idioma.label']}:
+              </span>
+              <h:commandLink id="btnIdiomaEs"
+                             action="#{localeBean.cambiarIdioma('es')}"
+                             immediate="true"
+                             styleClass="btn btn-sm btn-idioma #{localeBean.espanol ? 'btn-warning text-dark' : 'btn-outline-light'}">
+                #{msg['app.idioma.es']}
+              </h:commandLink>
+              <h:commandLink id="btnIdiomaEn"
+                             action="#{localeBean.cambiarIdioma('en')}"
+                             immediate="true"
+                             styleClass="btn btn-sm btn-idioma #{localeBean.ingles ? 'btn-warning text-dark' : 'btn-outline-light'}">
+                #{msg['app.idioma.en']}
+              </h:commandLink>
+            </h:form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</ui:composition>

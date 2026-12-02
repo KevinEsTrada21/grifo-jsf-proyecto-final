@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Estilos unificados - Estación de Servicios RUBY & BK S.A.C (JSF 4.0)
+   Reemplaza los bloques <style> duplicados en los JSP originales.
+   ========================================================================== */
+
+:root {
+  --grifo-primario: #0f766e;
+  --grifo-primario-hover: #115e59;
+  --grifo-oscuro: #0b1324;
+  --grifo-gasohol: #2563eb;
+  --grifo-diesel: #d97706;
+  --grifo-glp: #dc2626;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(180deg, #eef2f7 0%, #f8fafc 320px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.contenido-principal {
+  flex: 1 0 auto;
+}
+
+/* Barra de navegación corporativa */
+.navbar-grifo {
+  background: linear-gradient(120deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, .3);
+}
+
+.navbar-grifo .navbar-brand {
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.navbar-grifo .brand-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+}
+
+.navbar-grifo .brand-subtitulo {
+  font-size: 0.65rem;
+  letter-spacing: 0.8px;
+}
+
+.navbar-grifo .nav-link {
+  font-weight: 500;
+  border-radius: .5rem;
+  padding: .45rem .85rem !important;
+  transition: background .2s ease;
+}
+
+.navbar-grifo .nav-link:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.navbar-grifo .nav-link.active {
+  background: rgba(255, 255, 255, .18);
+  color: #fff !important;
+}
+
+/* Selector de idioma en el navbar */
+.btn-idioma {
+  font-size: .78rem;
+  font-weight: 700;
+  padding: .25rem .6rem;
+  border-radius: .45rem;
+}
+
+/* Cabecera de cada vista */
+.hero {
+  padding: 1.75rem 0 1.25rem;
+}
+
+.hero h1 {
+  font-weight: 800;
+  font-size: clamp(1.35rem, 3vw, 1.95rem);
+  color: var(--grifo-oscuro);
+}
+
+.hero-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+/* Tarjetas y acentos por producto */
+.card {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+}
+
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid #eef2f7;
+  font-weight: 700;
+  padding: 1rem 1.25rem;
+}
+
+.card-acento {
+  border-top: 4px solid var(--acento, var(--grifo-primario));
+}
+
+.acento-gasohol { --acento: var(--grifo-gasohol); }
+.acento-diesel  { --acento: var(--grifo-diesel); }
+.acento-glp     { --acento: var(--grifo-glp); }
+.acento-grifero { --acento: var(--grifo-primario); }
+
+.acento-gasohol .titulo-producto { color: var(--grifo-gasohol); }
+.acento-diesel  .titulo-producto { color: var(--grifo-diesel); }
+.acento-glp     .titulo-producto { color: var(--grifo-glp); }
+.acento-grifero .titulo-producto { color: var(--grifo-primario); }
+
+/* Bloques de manguera */
+.manguera {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: .85rem;
+  padding: 1rem;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.manguera:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+}
+
+/* Formularios y campos calculados */
+.form-label {
+  font-size: .76rem;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: .25rem;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+
+.form-control, .form-select {
+  border-radius: .6rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--grifo-primario);
+  box-shadow: 0 0 0 .2rem rgba(15, 118, 110, .15);
+}
+
+.calculado {
+  background: #ecfeff !important;
+  color: #0e7490;
+  font-weight: 700;
+  border-color: #a5f3fc;
+}
+
+.precio-input {
+  max-width: 110px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Tarjetas KPI */
+.stat {
+  border-radius: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+  height: 100%;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+}
+
+.stat .etiqueta {
+  font-size: .74rem;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+.stat .valor {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-top: .25rem;
+}
+
+.stat i {
+  font-size: 1.55rem;
+  opacity: .85;
+}
+
+/* Botones */
+.btn {
+  border-radius: .65rem;
+  font-weight: 600;
+  padding: .5rem 1.05rem;
+}
+
+.btn-sm {
+  padding: .3rem .65rem;
+  border-radius: .5rem;
+}
+
+.btn-grifo {
+  background: var(--grifo-primario);
+  border-color: var(--grifo-primario);
+  color: #fff;
+}
+
+.btn-grifo:hover, .btn-grifo:focus {
+  background: var(--grifo-primario-hover);
+  border-color: var(--grifo-primario-hover);
+  color: #fff;
+}
+
+/* Tablas */
+.table thead th {
+  font-size: .74rem;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: .3px;
+  background: #f8fafc;
+  white-space: nowrap;
+}
+
+/* Mensajes JSF globales (h:messages) estilizados como alertas Bootstrap */
+.jsf-mensajes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+.jsf-mensajes li {
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  margin-bottom: .5rem;
+  font-weight: 500;
+  font-size: .92rem;
+  border: 1px solid transparent;
+}
+
+.jsf-mensajes .msg-info {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.jsf-mensajes .msg-warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.jsf-mensajes .msg-error {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* Errores por campo (h:message) */
+.campo-error {
+  display: block;
+  color: #dc2626;
+  font-size: .8rem;
+  font-weight: 500;
+  margin-top: .25rem;
+}
+
+/* Pie de página */
+.footer-grifo {
+  background: #0f172a;
+  color: #94a3b8;
+  font-size: .84rem;
+}
+
+/* Animación de entrada */
+.fade-in {
+  animation: fadeIn .35s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Impresión limpia para comprobante de detalle */
+@media print {
+  .navbar, .footer-grifo, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .card, .stat {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+}

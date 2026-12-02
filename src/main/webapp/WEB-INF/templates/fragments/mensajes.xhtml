@@ -1,0 +1,13 @@
+<!-- Fragmento Facelets: bloque global de mensajes JSF (h:messages) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets">
+  <h:panelGroup id="mensajesGlobales" layout="block" styleClass="mt-3 no-print">
+    <h:messages globalOnly="true"
+                styleClass="jsf-mensajes fade-in"
+                infoClass="msg-info"
+                warnClass="msg-warn"
+                errorClass="msg-error"
+                fatalClass="msg-error"/>
+  </h:panelGroup>
+</ui:composition>

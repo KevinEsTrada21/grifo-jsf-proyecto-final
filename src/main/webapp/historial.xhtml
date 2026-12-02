@@ -1,0 +1,171 @@
+<!-- Vista JSF: Historial de Cierres con filtros, resumen y acciones CRUD (reemplaza historial.jsp) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
+                template="/WEB-INF/templates/plantilla.xhtml">
+
+  <ui:define name="titulo">#{msg['historial.titulo.pagina']}</ui:define>
+
+  <ui:define name="contenido">
+    <section class="hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-2">
+      <div class="d-flex align-items-center gap-3">
+        <h:graphicImage library="img" name="estacion_ruby_bk.jpg" alt="#{msg['app.empresa']}"
+                        styleClass="rounded-3 shadow-sm border d-none d-sm-block hero-logo"/>
+        <div>
+          <span class="badge text-bg-warning text-dark fw-bold mb-1">
+            <i class="bi bi-geo-alt-fill me-1"></i>#{msg['app.sede']}
+          </span>
+          <h1 class="mb-1">#{msg['historial.titulo']}</h1>
+          <p class="text-secondary mb-0">
+            #{msg['app.descripcion']} <strong>#{msg['app.empresa']}</strong> · #{msg['historial.subtitulo']}
+          </p>
+        </div>
+      </div>
+      <h:link outcome="/cierre" styleClass="btn btn-grifo">
+        <i class="bi bi-plus-circle me-1"></i>#{msg['historial.btn.registrar']}
+      </h:link>
+    </section>
+
+    <!-- Filtros de búsqueda -->
+    <div class="card mb-4 fade-in">
+      <div class="card-body">
+        <h:form id="formFiltro" styleClass="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <h:outputLabel for="filtroFecha" value="#{msg['historial.filtro.fecha']}" styleClass="form-label"/>
+            <h:inputText id="filtroFecha" value="#{historialBean.filtroFecha}"
+                         styleClass="form-control" pt:type="date"/>
+          </div>
+          <div class="col-12 col-md-5">
+            <h:outputLabel for="filtroGrifero" value="#{msg['historial.filtro.grifero']}" styleClass="form-label"/>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <h:inputText id="filtroGrifero" value="#{historialBean.filtroGrifero}"
+                           styleClass="form-control"
+                           pt:placeholder="#{msg['historial.filtro.grifero.placeholder']}"/>
+            </div>
+          </div>
+          <div class="col-12 col-md-3 d-flex gap-2">
+            <h:commandButton id="btnFiltrar" value="#{msg['historial.btn.filtrar']}"
+                             action="#{historialBean.buscar}"
+                             styleClass="btn btn-grifo flex-fill">
+              <f:ajax execute="@form" render=":panelHistorial"/>
+            </h:commandButton>
+            <h:commandButton id="btnQuitarFiltro" value="#{msg['historial.btn.limpiar']}"
+                             action="#{historialBean.limpiarFiltros}"
+                             styleClass="btn btn-light border">
+              <f:ajax execute="@this" render="@form :panelHistorial"/>
+            </h:commandButton>
+          </div>
+        </h:form>
+      </div>
+    </div>
+
+    <!-- Tarjetas de resumen y tabla -->
+    <h:panelGroup id="panelHistorial" layout="block">
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="stat">
+            <span class="etiqueta">#{msg['historial.stat.cantidad']}</span>
+            <div class="valor">#{historialBean.cantidadCierres}</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="stat">
+            <span class="etiqueta">#{msg['historial.stat.ventas']}</span>
+            <div class="valor text-primary">
+              #{msg['app.moneda']} #{localeBean.formatearMonto(historialBean.sumaVentas)}
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="stat">
+            <span class="etiqueta">#{msg['historial.stat.bonos']}</span>
+            <div class="valor text-success">
+              #{msg['app.moneda']} #{localeBean.formatearMonto(historialBean.sumaBonos)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in">
+        <!-- Estado vacío -->
+        <h:panelGroup rendered="#{empty historialBean.cierres}" layout="block"
+                      styleClass="card-body text-center py-5 text-secondary">
+          <i class="bi bi-inbox display-5 d-block mb-2"></i>
+          <p class="mb-3">#{msg['historial.vacio']}</p>
+          <h:link outcome="/cierre" styleClass="btn btn-grifo">
+            <i class="bi bi-plus-circle me-1"></i>#{msg['historial.btn.registrar']}
+          </h:link>
+        </h:panelGroup>
+
+        <!-- Tabla de resultados -->
+        <h:panelGroup rendered="#{not empty historialBean.cierres}" layout="block" styleClass="table-responsive">
+          <h:form id="formTablaHistorial">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-3">#{msg['historial.col.id']}</th>
+                  <th>#{msg['historial.col.fecha']}</th>
+                  <th>#{msg['historial.col.grifero']}</th>
+                  <th class="d-none d-md-table-cell">#{msg['historial.col.turno']}</th>
+                  <th class="text-end">#{msg['historial.col.venta']}</th>
+                  <th class="text-end d-none d-lg-table-cell">#{msg['historial.col.diferencia']}</th>
+                  <th>#{msg['historial.col.caja']}</th>
+                  <th class="text-end d-none d-sm-table-cell">#{msg['historial.col.bono']}</th>
+                  <th class="text-end pe-3">#{msg['historial.col.acciones']}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ui:repeat value="#{historialBean.cierres}" var="ct">
+                  <tr>
+                    <td class="ps-3 text-secondary">#{ct.id}</td>
+                    <td class="text-nowrap">#{localeBean.formatearFecha(ct.fecha)}</td>
+                    <td class="fw-semibold">
+                      <h:outputText value="#{ct.grifero}"/>
+                    </td>
+                    <td class="d-none d-md-table-cell">#{localeBean.traducirTurno(ct.turno)}</td>
+                    <td class="text-end text-nowrap">
+                      #{msg['app.moneda']} #{localeBean.formatearMonto(ct.ventaTotal)}
+                    </td>
+                    <td class="text-end text-nowrap d-none d-lg-table-cell #{ct.diferencia lt -5 ? 'text-danger fw-semibold' : (ct.diferencia gt 0.001 ? 'text-success fw-semibold' : '')}">
+                      #{localeBean.formatearDiferencia(ct.diferencia)}
+                    </td>
+                    <td>
+                      <span class="badge #{ct.estadoCaja eq 'CUADRADA' ? 'text-bg-info' : (ct.estadoCaja eq 'SOBRANTE' ? 'text-bg-success' : (ct.estadoCaja eq 'TOLERANCIA' ? 'text-bg-warning' : 'text-bg-danger'))}">
+                        #{localeBean.traducirEstadoCaja(ct.estadoCaja)}
+                      </span>
+                    </td>
+                    <td class="text-end text-nowrap d-none d-sm-table-cell">
+                      #{msg['app.moneda']} #{localeBean.formatearMonto(ct.bonoTotal)}
+                    </td>
+                    <td class="text-end pe-3 text-nowrap">
+                      <h:link outcome="/detalle" styleClass="btn btn-sm btn-outline-primary me-1"
+                              title="#{msg['historial.accion.ver']}">
+                        <f:param name="id" value="#{ct.id}"/>
+                        <i class="bi bi-eye"></i>
+                      </h:link>
+                      <h:link outcome="/editar" styleClass="btn btn-sm btn-outline-secondary me-1"
+                              title="#{msg['historial.accion.editar']}">
+                        <f:param name="id" value="#{ct.id}"/>
+                        <i class="bi bi-pencil-square"></i>
+                      </h:link>
+                      <h:commandLink action="#{historialBean.eliminar(ct.id)}"
+                                     styleClass="btn btn-sm btn-outline-danger"
+                                     title="#{msg['historial.accion.eliminar']}"
+                                     onclick="return confirm('#{msg['historial.confirmar.eliminar']}');">
+                        <i class="bi bi-trash3"></i>
+                      </h:commandLink>
+                    </td>
+                  </tr>
+                </ui:repeat>
+              </tbody>
+            </table>
+          </h:form>
+        </h:panelGroup>
+      </div>
+    </h:panelGroup>
+  </ui:define>
+
+</ui:composition>

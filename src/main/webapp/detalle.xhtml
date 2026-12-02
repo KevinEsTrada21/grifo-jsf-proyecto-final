@@ -1,0 +1,192 @@
+<!-- Vista JSF: Detalle completo de un cierre guardado (reemplaza WEB-INF/views/detalle.jsp) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/plantilla.xhtml">
+
+  <f:metadata>
+    <f:viewParam name="id" value="#{detalleBean.id}"/>
+    <f:viewAction action="#{detalleBean.cargar}"/>
+  </f:metadata>
+
+  <ui:define name="titulo">#{msg['detalle.titulo.pagina']}</ui:define>
+
+  <ui:define name="contenido">
+    <h:panelGroup rendered="#{not empty detalleBean.cierre}" layout="block" styleClass="fade-in">
+      <section class="hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+          <h1 class="mb-1">#{msg['detalle.titulo']} ##{detalleBean.cierre.id}</h1>
+          <p class="text-secondary mb-0">
+            <i class="bi bi-person me-1"></i>
+            <h:outputText value="#{detalleBean.cierre.grifero}"/> ·
+            <i class="bi bi-calendar3 mx-1"></i>#{localeBean.formatearFecha(detalleBean.cierre.fecha)} ·
+            <i class="bi bi-clock mx-1"></i>#{localeBean.traducirTurno(detalleBean.cierre.turno)}
+          </p>
+        </div>
+        <div class="d-flex gap-2 no-print">
+          <h:link outcome="/historial" styleClass="btn btn-light border">
+            <i class="bi bi-arrow-left me-1"></i>#{msg['detalle.btn.volver']}
+          </h:link>
+          <h:link outcome="/editar" styleClass="btn btn-outline-primary">
+            <f:param name="id" value="#{detalleBean.cierre.id}"/>
+            <i class="bi bi-pencil-square me-1"></i>#{msg['detalle.btn.editar']}
+          </h:link>
+          <button type="button" class="btn btn-grifo" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>#{msg['detalle.btn.imprimir']}
+          </button>
+        </div>
+      </section>
+
+      <!-- Tarjetas de indicadores -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat">
+            <span class="etiqueta">#{msg['cierre.resumen.venta']}</span>
+            <div class="valor text-primary">
+              #{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.ventaTotal)}
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat">
+            <span class="etiqueta">#{msg['cierre.resumen.recaudado']}</span>
+            <div class="valor">
+              #{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.totalRecaudado)}
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat">
+            <span class="etiqueta">#{msg['cierre.resumen.diferencia']}</span>
+            <div class="valor #{detalleBean.cierre.diferencia lt -5 ? 'text-danger' : (detalleBean.cierre.diferencia lt -0.001 ? 'text-warning' : 'text-success')}">
+              #{msg['app.moneda']} #{localeBean.formatearDiferencia(detalleBean.cierre.diferencia)}
+            </div>
+            <small class="text-secondary fw-semibold">
+              #{localeBean.traducirEstadoCaja(detalleBean.cierre.estadoCaja)}
+            </small>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat">
+            <span class="etiqueta">#{msg['cierre.resumen.bono']}</span>
+            <div class="valor text-success">
+              #{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.bonoTotal)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Tabla de mangueras y GLP -->
+        <div class="col-12 col-lg-8">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span><i class="bi bi-fuel-pump me-2"></i>#{msg['detalle.lecturas.titulo']}</span>
+              <span class="small text-secondary">
+                <span class="badge text-bg-primary me-1">
+                  #{localeBean.texto('detalle.resumen.gasohol', localeBean.formatearMonto(detalleBean.cierre.totalGalonesGasohol))}
+                </span>
+                <span class="badge text-bg-warning">
+                  #{localeBean.texto('detalle.resumen.diesel', localeBean.formatearMonto(detalleBean.cierre.totalGalonesDiesel))}
+                </span>
+              </span>
+            </div>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-3">#{msg['detalle.col.producto']}</th>
+                    <th>#{msg['detalle.col.manguera']}</th>
+                    <th class="text-end">#{msg['detalle.col.anterior']}</th>
+                    <th class="text-end">#{msg['detalle.col.actual']}</th>
+                    <th class="text-end">#{msg['detalle.col.galones']}</th>
+                    <th class="text-end pe-3">#{msg['detalle.col.total']}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ui:repeat value="#{detalleBean.cierre.mangueras}" var="m">
+                    <tr>
+                      <td class="ps-3">
+                        <span class="badge #{m.producto eq 'GASOHOL' ? 'text-bg-primary' : 'text-bg-warning'}">
+                          #{m.producto eq 'GASOHOL' ? msg['cierre.producto.gasohol'] : msg['cierre.producto.diesel']}
+                        </span>
+                      </td>
+                      <td>#{m.codigo}</td>
+                      <td class="text-end">#{localeBean.formatearMonto(m.lecturaAnterior)}</td>
+                      <td class="text-end">#{localeBean.formatearMonto(m.lecturaActual)}</td>
+                      <td class="text-end">#{localeBean.formatearMonto(m.galones)}</td>
+                      <td class="text-end pe-3 fw-semibold">
+                        #{msg['app.moneda']} #{localeBean.formatearMonto(m.total)}
+                      </td>
+                    </tr>
+                  </ui:repeat>
+                  <tr class="table-light">
+                    <td class="ps-3">
+                      <span class="badge text-bg-danger">#{msg['cierre.producto.glp']}</span>
+                    </td>
+                    <td colspan="3">
+                      #{localeBean.texto2('detalle.glp.detalle', detalleBean.cierre.balonesGLP, localeBean.formatearMonto(detalleBean.cierre.precioGLP))}
+                    </td>
+                    <td></td>
+                    <td class="text-end pe-3 fw-semibold">
+                      #{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.totalSolesGLP)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caja, precios y bonos -->
+        <div class="col-12 col-lg-4">
+          <div class="card mb-4">
+            <div class="card-header">
+              <i class="bi bi-cash-coin me-2"></i>#{msg['detalle.caja.titulo']}
+            </div>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item d-flex justify-content-between">
+                <span>#{msg['detalle.caja.efectivo']}</span>
+                <strong>#{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.efectivo)}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>#{msg['detalle.caja.digital']}</span>
+                <strong>#{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.digital)}</strong>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>#{msg['detalle.precio.gasohol']}</span>
+                <span>#{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.precioGasohol)}</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>#{msg['detalle.precio.diesel']}</span>
+                <span>#{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.precioDiesel)}</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>#{msg['detalle.precio.glp']}</span>
+                <span>#{msg['app.moneda']} #{localeBean.formatearMonto(detalleBean.cierre.precioGLP)}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-award me-2"></i>#{msg['detalle.bonos.titulo']}
+            </div>
+            <div class="card-body">
+              <ul class="small mb-0">
+                <ui:repeat value="#{detalleBean.cierre.reglasBono}" var="regla">
+                  <li>#{localeBean.formatearRegla(regla)}</li>
+                </ui:repeat>
+              </ul>
+            </div>
+            <div class="card-footer bg-transparent small text-secondary">
+              #{msg['detalle.registrado']} #{detalleBean.cierre.creadoEn}
+            </div>
+          </div>
+        </div>
+      </div>
+    </h:panelGroup>
+  </ui:define>
+
+</ui:composition>

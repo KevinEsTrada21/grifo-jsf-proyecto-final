@@ -1,0 +1,10 @@
+<!-- Fragmento Facelets: pie de página compartido internacionalizado -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+  <footer class="footer-grifo py-3 mt-auto no-print">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+      <span><strong class="text-white">#{msg['app.empresa']}</strong> · #{msg['app.sede']}</span>
+      <span class="small">#{msg['app.footer.tech']}</span>
+    </div>
+  </footer>
+</ui:composition>

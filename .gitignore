@@ -1,0 +1,42 @@
+# Compilación Maven y artefactos generados
+target/
+build/
+*.war
+*.log
+
+# Mantener wrapper si existe
+!.mvn/wrapper/maven-wrapper.jar
+
+# Credenciales y configuración sensible (NUNCA subir a Git)
+config.properties
+
+# Base de datos local SQLite (se regenera desde database/script.sql)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# IDEs
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+.kotlin
+
+# Documentos previos / sistema operativo
+INFORME_PA2_ARQUITECTURA_Y_REQUISITOS.docx
+.DS_Store
+Thumbs.db

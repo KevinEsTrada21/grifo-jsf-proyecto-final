@@ -1,0 +1,85 @@
+<!-- Vista JSF: Registro de Nuevo Cierre de Turno (reemplaza WEB-INF/views/cierre.jsp) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/plantilla.xhtml">
+
+  <ui:define name="titulo">#{msg['cierre.titulo.pagina']}</ui:define>
+
+  <ui:define name="contenido">
+    <!-- Cabecera corporativa -->
+    <section class="hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <h:graphicImage library="img" name="estacion_ruby_bk.jpg" alt="#{msg['app.empresa']}"
+                        styleClass="rounded-3 shadow-sm border d-none d-sm-block hero-logo"/>
+        <div>
+          <span class="badge text-bg-warning text-dark fw-bold mb-1">
+            <i class="bi bi-geo-alt-fill me-1"></i>#{msg['app.sede']}
+          </span>
+          <h1 class="mb-1">#{msg['cierre.titulo']}</h1>
+          <p class="text-secondary mb-0">
+            #{msg['app.descripcion']} <strong>#{msg['app.empresa']}</strong>
+          </p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <!-- Widget complementario de Tipo de Cambio SUNAT (API REST Decolecta) -->
+        <h:form id="formTipoCambio" styleClass="d-inline-flex align-items-center">
+          <h:panelGroup id="panelTc" layout="block"
+                        styleClass="badge text-bg-light border text-dark px-3 py-2 d-flex align-items-center gap-2 shadow-sm">
+            <i class="bi bi-currency-dollar text-success"></i>
+            <h:panelGroup rendered="#{tipoCambioBean.tipoCambio.disponible}">
+              <span class="fw-semibold">#{msg['tc.etiqueta']}:</span>
+              <span>#{msg['tc.compra']} <strong>#{tipoCambioBean.tipoCambio.compra}</strong></span> ·
+              <span>#{msg['tc.venta']} <strong>#{tipoCambioBean.tipoCambio.venta}</strong></span>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not tipoCambioBean.tipoCambio.disponible}">
+              <span class="text-secondary">#{msg['tc.no_disponible']}</span>
+            </h:panelGroup>
+            <h:commandLink action="#{tipoCambioBean.actualizar}"
+                           title="#{msg['tc.actualizar']}"
+                           styleClass="text-primary ms-1">
+              <i class="bi bi-arrow-clockwise"></i>
+              <f:ajax execute="@this" render="panelTc"/>
+            </h:commandLink>
+          </h:panelGroup>
+        </h:form>
+
+        <span class="badge text-bg-dark px-3 py-2">
+          <i class="bi bi-calendar3 me-1"></i>#{localeBean.formatearFecha(cierreBean.cierre.fecha)}
+        </span>
+      </div>
+    </section>
+
+    <h:form id="formCierre" styleClass="fade-in">
+      <!-- Fragmento reutilizable con todos los campos y cálculo en vivo por f:ajax -->
+      <ui:include src="/WEB-INF/templates/fragments/formulario-cierre.xhtml">
+        <ui:param name="bean" value="#{cierreBean}"/>
+      </ui:include>
+
+      <!-- Botones de acción -->
+      <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+        <h:commandButton id="btnLimpiar"
+                         value="#{msg['cierre.btn.limpiar']}"
+                         action="#{cierreBean.limpiar}"
+                         immediate="true"
+                         styleClass="btn btn-light border"/>
+
+        <h:commandButton id="btnCalcular"
+                         value="#{msg['cierre.btn.calcular']}"
+                         action="#{cierreBean.recalcular}"
+                         styleClass="btn btn-primary">
+          <f:ajax execute="@this :formCierre:turno :formCierre:bloqueCalculo"
+                  render=":formCierre:bloqueCalculo :formCierre:panelResumen"/>
+        </h:commandButton>
+
+        <h:commandButton id="btnGuardar"
+                         value="#{msg['cierre.btn.guardar']}"
+                         action="#{cierreBean.guardar}"
+                         styleClass="btn btn-grifo"/>
+      </div>
+    </h:form>
+  </ui:define>
+
+</ui:composition>

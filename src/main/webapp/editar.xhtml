@@ -1,0 +1,66 @@
+<!-- Vista JSF: Edición de un cierre existente (reutiliza plantilla maestra y formulario-cierre.xhtml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/plantilla.xhtml">
+
+  <f:metadata>
+    <f:viewParam name="id" value="#{editarCierreBean.id}"/>
+    <f:viewAction action="#{editarCierreBean.cargar}"/>
+  </f:metadata>
+
+  <ui:define name="titulo">
+    #{localeBean.texto('cierre.editar.titulo.pagina', editarCierreBean.id)}
+  </ui:define>
+
+  <ui:define name="contenido">
+    <h:panelGroup rendered="#{not empty editarCierreBean.cierre}" layout="block" styleClass="fade-in">
+      <section class="hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <h:graphicImage library="img" name="estacion_ruby_bk.jpg" alt="#{msg['app.empresa']}"
+                          styleClass="rounded-3 shadow-sm border d-none d-sm-block hero-logo"/>
+          <div>
+            <span class="badge text-bg-primary fw-bold mb-1">
+              <i class="bi bi-pencil-square me-1"></i>#{msg['cierre.editar.titulo']} ##{editarCierreBean.cierre.id}
+            </span>
+            <h1 class="mb-1">#{msg['cierre.editar.titulo']} ##{editarCierreBean.cierre.id}</h1>
+            <p class="text-secondary mb-0">#{msg['cierre.editar.subtitulo']}</p>
+          </div>
+        </div>
+        <h:link outcome="/detalle" styleClass="btn btn-light border">
+          <f:param name="id" value="#{editarCierreBean.cierre.id}"/>
+          <i class="bi bi-arrow-left me-1"></i>#{msg['detalle.btn.volver']}
+        </h:link>
+      </section>
+
+      <h:form id="formCierre">
+        <!-- Reutiliza exactamente el mismo formulario y cálculo AJAX que cierre.xhtml -->
+        <ui:include src="/WEB-INF/templates/fragments/formulario-cierre.xhtml">
+          <ui:param name="bean" value="#{editarCierreBean}"/>
+        </ui:include>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+          <h:link outcome="/detalle" styleClass="btn btn-light border">
+            <f:param name="id" value="#{editarCierreBean.cierre.id}"/>
+            #{msg['cierre.btn.cancelar']}
+          </h:link>
+
+          <h:commandButton id="btnCalcular"
+                           value="#{msg['cierre.btn.calcular']}"
+                           action="#{editarCierreBean.recalcular}"
+                           styleClass="btn btn-primary">
+            <f:ajax execute="@this :formCierre:turno :formCierre:bloqueCalculo"
+                    render=":formCierre:bloqueCalculo :formCierre:panelResumen"/>
+          </h:commandButton>
+
+          <h:commandButton id="btnActualizar"
+                           value="#{msg['cierre.btn.actualizar']}"
+                           action="#{editarCierreBean.actualizar}"
+                           styleClass="btn btn-grifo"/>
+        </div>
+      </h:form>
+    </h:panelGroup>
+  </ui:define>
+
+</ui:composition>

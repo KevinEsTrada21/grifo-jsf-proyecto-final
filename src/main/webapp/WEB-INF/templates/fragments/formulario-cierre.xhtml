@@ -1,0 +1,432 @@
+<!-- Fragmento Facelets compartido por cierre.xhtml (crear) y editar.xhtml (actualizar)
+     Recibe por ui:param: bean (CierreBean o EditarCierreBean) y modoEdicion (true/false) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough">
+
+  <!-- 1. Datos generales del turno -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="bi bi-person-badge me-2"></i>#{msg['cierre.datos.titulo']}
+    </div>
+    <div class="card-body row g-3">
+      <div class="col-12 col-md-4">
+        <h:outputLabel for="fecha" value="#{msg['cierre.campo.fecha']}" styleClass="form-label"/>
+        <h:inputText id="fecha"
+                     value="#{bean.cierre.fecha}"
+                     required="true"
+                     requiredMessage="#{msg['val.fecha.requerida']}"
+                     styleClass="form-control"
+                     pt:type="date"/>
+        <h:message for="fecha" styleClass="campo-error"/>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h:outputLabel for="grifero" value="#{msg['cierre.campo.grifero']}" styleClass="form-label"/>
+          <h:link outcome="/griferos" styleClass="small text-decoration-none">
+            <i class="bi bi-person-plus me-1"></i>#{msg['cierre.campo.grifero.gestionar']}
+          </h:link>
+        </div>
+        <h:selectOneMenu id="grifero"
+                         value="#{bean.cierre.grifero}"
+                         required="true"
+                         requiredMessage="#{msg['val.grifero.requerido']}"
+                         styleClass="form-select">
+          <f:selectItem itemValue="" itemLabel="#{msg['cierre.campo.grifero.seleccione']}" noSelectionOption="true"/>
+          <f:selectItems value="#{bean.opcionesGriferos}"/>
+          <f:ajax event="change"
+                  listener="#{bean.alSeleccionarGrifero}"
+                  execute=":formCierre:grifero :formCierre:turno :formCierre:bloqueCalculo"
+                  render=":formCierre:turno :formCierre:panelResumen"/>
+        </h:selectOneMenu>
+        <h:message for="grifero" styleClass="campo-error"/>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <h:outputLabel for="turno" value="#{msg['cierre.campo.turno']}" styleClass="form-label"/>
+        <h:selectOneMenu id="turno" value="#{bean.cierre.turno}" styleClass="form-select">
+          <f:selectItem itemValue="TURNO_1" itemLabel="#{msg['turno.TURNO_1']}"/>
+          <f:selectItem itemValue="TURNO_2" itemLabel="#{msg['turno.TURNO_2']}"/>
+          <f:selectItem itemValue="TURNO_3" itemLabel="#{msg['turno.TURNO_3']}"/>
+          <!-- Recalcula bono nocturno en vivo vía AJAX al cambiar de turno -->
+          <f:ajax event="change"
+                  listener="#{bean.recalcular}"
+                  execute=":formCierre:turno :formCierre:bloqueCalculo"
+                  render=":formCierre:panelResumen"/>
+        </h:selectOneMenu>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bloque de cálculo numérico ejecutado por f:ajax sin exigir campos obligatorios todavía vacíos -->
+  <h:panelGroup id="bloqueCalculo" layout="block">
+
+    <!-- 2. Gasohol Regular (4 mangueras) -->
+    <div class="card card-acento acento-gasohol mb-4">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="titulo-producto">
+          <i class="bi bi-fuel-pump me-2"></i>#{msg['cierre.producto.gasohol']}
+        </span>
+        <div class="input-group input-group-sm w-auto">
+          <span class="input-group-text">#{msg['app.moneda']}</span>
+          <h:inputText id="precioGasohol"
+                       value="#{bean.cierre.precioGasohol}"
+                       styleClass="form-control precio-input"
+                       converterMessage="#{msg['val.precio.invalido']}"
+                       validatorMessage="#{msg['val.precio.invalido']}"
+                       pt:type="number" pt:step="0.01" pt:min="0">
+            <f:validateDoubleRange minimum="0.0"/>
+            <f:ajax event="change"
+                    listener="#{bean.recalcular}"
+                    execute=":formCierre:turno :formCierre:bloqueCalculo"
+                    render=":formCierre:panelGasohol :formCierre:panelResumen"/>
+          </h:inputText>
+          <span class="input-group-text">/ #{msg['app.unidad.galon']}</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h:message for="precioGasohol" styleClass="campo-error mb-2"/>
+        <h:panelGroup id="panelGasohol" layout="block">
+          <div class="row g-3">
+            <ui:repeat value="#{bean.cierre.manguerasGasohol}" var="m">
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="manguera h-100 p-3 shadow-sm">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="fs-6">
+                      <i class="bi bi-droplet-half me-1"></i>#{msg['cierre.manguera']} #{m.codigo}
+                    </strong>
+                    <h:panelGroup id="badgeGlnGas">
+                      <span class="badge rounded-pill text-bg-light border px-2 py-1">
+                        #{localeBean.formatearMonto(m.galones)} #{msg['app.unidad.galon']}
+                      </span>
+                    </h:panelGroup>
+                  </div>
+
+                  <label class="form-label">#{msg['cierre.lectura.actual']}</label>
+                  <h:inputText id="actualGas"
+                               value="#{m.lecturaActual}"
+                               styleClass="form-control mb-2"
+                               converterMessage="#{msg['val.lectura.invalida']}"
+                               validatorMessage="#{msg['val.lectura.invalida']}"
+                               pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+                    <f:validateDoubleRange minimum="0.0"/>
+                    <f:ajax event="change"
+                            listener="#{bean.recalcular}"
+                            execute=":formCierre:turno :formCierre:bloqueCalculo"
+                            render="badgeGlnGas glnGasOut totalGasOut :formCierre:panelGasoholTotales :formCierre:panelResumen"/>
+                  </h:inputText>
+                  <h:message for="actualGas" styleClass="campo-error mb-1"/>
+
+                  <label class="form-label">#{msg['cierre.lectura.anterior']}</label>
+                  <h:inputText id="anteriorGas"
+                               value="#{m.lecturaAnterior}"
+                               styleClass="form-control mb-2"
+                               converterMessage="#{msg['val.lectura.invalida']}"
+                               validatorMessage="#{msg['val.lectura.invalida']}"
+                               pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+                    <f:validateDoubleRange minimum="0.0"/>
+                    <f:ajax event="change"
+                            listener="#{bean.recalcular}"
+                            execute=":formCierre:turno :formCierre:bloqueCalculo"
+                            render="badgeGlnGas glnGasOut totalGasOut :formCierre:panelGasoholTotales :formCierre:panelResumen"/>
+                  </h:inputText>
+                  <h:message for="anteriorGas" styleClass="campo-error mb-1"/>
+
+                  <label class="form-label">#{msg['cierre.galonaje']}</label>
+                  <h:panelGroup id="glnGasOut" layout="block" styleClass="form-control bg-light fw-bold mb-2">
+                    #{localeBean.formatearMonto(m.galones)} #{msg['app.unidad.galon']}
+                  </h:panelGroup>
+
+                  <label class="form-label">#{msg['cierre.total']}</label>
+                  <h:panelGroup id="totalGasOut" layout="block" styleClass="form-control calculado fw-bold">
+                    #{msg['app.moneda']} #{localeBean.formatearMonto(m.total)}
+                  </h:panelGroup>
+                </div>
+              </div>
+            </ui:repeat>
+          </div>
+
+          <h:panelGroup id="panelGasoholTotales" layout="block" styleClass="text-end mt-3 small text-secondary">
+            #{msg['cierre.total.etiqueta']}
+            <strong>#{localeBean.formatearMonto(bean.cierre.totalGalonesGasohol)} #{msg['app.unidad.galon']}</strong> ·
+            <strong class="text-dark">#{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.totalSolesGasohol)}</strong>
+          </h:panelGroup>
+        </h:panelGroup>
+      </div>
+    </div>
+
+    <!-- 3. Diesel B5 (2 mangueras) y GLP -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-8">
+        <div class="card card-acento acento-diesel h-100">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="titulo-producto">
+              <i class="bi bi-truck me-2"></i>#{msg['cierre.producto.diesel']}
+            </span>
+            <div class="input-group input-group-sm w-auto">
+              <span class="input-group-text">#{msg['app.moneda']}</span>
+              <h:inputText id="precioDiesel"
+                           value="#{bean.cierre.precioDiesel}"
+                           styleClass="form-control precio-input"
+                           converterMessage="#{msg['val.precio.invalido']}"
+                           validatorMessage="#{msg['val.precio.invalido']}"
+                           pt:type="number" pt:step="0.01" pt:min="0">
+                <f:validateDoubleRange minimum="0.0"/>
+                <f:ajax event="change"
+                        listener="#{bean.recalcular}"
+                        execute=":formCierre:turno :formCierre:bloqueCalculo"
+                        render=":formCierre:panelDiesel :formCierre:panelResumen"/>
+              </h:inputText>
+              <span class="input-group-text">/ #{msg['app.unidad.galon']}</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <h:message for="precioDiesel" styleClass="campo-error mb-2"/>
+            <h:panelGroup id="panelDiesel" layout="block">
+              <div class="row g-3">
+                <ui:repeat value="#{bean.cierre.manguerasDiesel}" var="m">
+                  <div class="col-12 col-sm-6">
+                    <div class="manguera h-100 p-3 shadow-sm">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="fs-6">
+                          <i class="bi bi-droplet-half me-1"></i>#{msg['cierre.manguera']} #{m.codigo}
+                        </strong>
+                        <h:panelGroup id="badgeGlnDie">
+                          <span class="badge rounded-pill text-bg-light border px-2 py-1">
+                            #{localeBean.formatearMonto(m.galones)} #{msg['app.unidad.galon']}
+                          </span>
+                        </h:panelGroup>
+                      </div>
+
+                      <label class="form-label">#{msg['cierre.lectura.actual']}</label>
+                      <h:inputText id="actualDie"
+                                   value="#{m.lecturaActual}"
+                                   styleClass="form-control mb-2"
+                                   converterMessage="#{msg['val.lectura.invalida']}"
+                                   validatorMessage="#{msg['val.lectura.invalida']}"
+                                   pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+                        <f:validateDoubleRange minimum="0.0"/>
+                        <f:ajax event="change"
+                                listener="#{bean.recalcular}"
+                                execute=":formCierre:turno :formCierre:bloqueCalculo"
+                                render="badgeGlnDie glnDieOut totalDieOut :formCierre:panelDieselTotales :formCierre:panelResumen"/>
+                      </h:inputText>
+                      <h:message for="actualDie" styleClass="campo-error mb-1"/>
+
+                      <label class="form-label">#{msg['cierre.lectura.anterior']}</label>
+                      <h:inputText id="anteriorDie"
+                                   value="#{m.lecturaAnterior}"
+                                   styleClass="form-control mb-2"
+                                   converterMessage="#{msg['val.lectura.invalida']}"
+                                   validatorMessage="#{msg['val.lectura.invalida']}"
+                                   pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+                        <f:validateDoubleRange minimum="0.0"/>
+                        <f:ajax event="change"
+                                listener="#{bean.recalcular}"
+                                execute=":formCierre:turno :formCierre:bloqueCalculo"
+                                render="badgeGlnDie glnDieOut totalDieOut :formCierre:panelDieselTotales :formCierre:panelResumen"/>
+                      </h:inputText>
+                      <h:message for="anteriorDie" styleClass="campo-error mb-1"/>
+
+                      <label class="form-label">#{msg['cierre.galonaje']}</label>
+                      <h:panelGroup id="glnDieOut" layout="block" styleClass="form-control bg-light fw-bold mb-2">
+                        #{localeBean.formatearMonto(m.galones)} #{msg['app.unidad.galon']}
+                      </h:panelGroup>
+
+                      <label class="form-label">#{msg['cierre.total']}</label>
+                      <h:panelGroup id="totalDieOut" layout="block" styleClass="form-control calculado fw-bold">
+                        #{msg['app.moneda']} #{localeBean.formatearMonto(m.total)}
+                      </h:panelGroup>
+                    </div>
+                  </div>
+                </ui:repeat>
+              </div>
+
+              <h:panelGroup id="panelDieselTotales" layout="block" styleClass="text-end mt-3 small text-secondary">
+                #{msg['cierre.total.etiqueta']}
+                <strong>#{localeBean.formatearMonto(bean.cierre.totalGalonesDiesel)} #{msg['app.unidad.galon']}</strong> ·
+                <strong class="text-dark">#{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.totalSolesDiesel)}</strong>
+              </h:panelGroup>
+            </h:panelGroup>
+          </div>
+        </div>
+      </div>
+
+      <!-- GLP -->
+      <div class="col-12 col-lg-4">
+        <div class="card card-acento acento-glp h-100">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="titulo-producto">
+              <i class="bi bi-fire me-2"></i>#{msg['cierre.producto.glp']}
+            </span>
+            <div class="input-group input-group-sm w-auto">
+              <span class="input-group-text">#{msg['app.moneda']}</span>
+              <h:inputText id="precioGLP"
+                           value="#{bean.cierre.precioGLP}"
+                           styleClass="form-control precio-input"
+                           converterMessage="#{msg['val.precio.invalido']}"
+                           validatorMessage="#{msg['val.precio.invalido']}"
+                           pt:type="number" pt:step="0.01" pt:min="0">
+                <f:validateDoubleRange minimum="0.0"/>
+                <f:ajax event="change"
+                        listener="#{bean.recalcular}"
+                        execute=":formCierre:turno :formCierre:bloqueCalculo"
+                        render=":formCierre:panelGlpTotal :formCierre:panelResumen"/>
+              </h:inputText>
+              <span class="input-group-text">#{msg['app.unidad.cu']}</span>
+            </div>
+          </div>
+
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <h:message for="precioGLP" styleClass="campo-error mb-2"/>
+              <h:outputLabel for="balonesGLP" value="#{msg['cierre.glp.balones']}" styleClass="form-label"/>
+              <h:inputText id="balonesGLP"
+                           value="#{bean.cierre.balonesGLP}"
+                           styleClass="form-control mb-2"
+                           converterMessage="#{msg['val.balones.invalido']}"
+                           validatorMessage="#{msg['val.balones.invalido']}"
+                           pt:type="number" pt:min="0" pt:step="1" pt:placeholder="0">
+                <f:validateLongRange minimum="0"/>
+                <f:ajax event="change"
+                        listener="#{bean.recalcular}"
+                        execute=":formCierre:turno :formCierre:bloqueCalculo"
+                        render=":formCierre:panelGlpTotal :formCierre:panelResumen"/>
+              </h:inputText>
+              <h:message for="balonesGLP" styleClass="campo-error"/>
+            </div>
+
+            <div class="mt-3">
+              <label class="form-label">#{msg['cierre.total']}</label>
+              <h:panelGroup id="panelGlpTotal" layout="block" styleClass="form-control calculado fw-bold">
+                #{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.totalSolesGLP)}
+              </h:panelGroup>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Arqueo de caja -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <i class="bi bi-cash-coin text-success me-2"></i>#{msg['cierre.caja.titulo']}
+      </div>
+      <div class="card-body row g-3">
+        <div class="col-12 col-md-6">
+          <h:outputLabel for="efectivo" value="#{msg['cierre.caja.efectivo']}" styleClass="form-label"/>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-cash me-1"></i>#{msg['app.moneda']}</span>
+            <h:inputText id="efectivo"
+                         value="#{bean.cierre.efectivo}"
+                         styleClass="form-control"
+                         converterMessage="#{msg['val.monto.invalido']}"
+                         validatorMessage="#{msg['val.monto.invalido']}"
+                         pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+              <f:validateDoubleRange minimum="0.0"/>
+              <f:ajax event="change"
+                      listener="#{bean.recalcular}"
+                      execute=":formCierre:turno :formCierre:bloqueCalculo"
+                      render=":formCierre:panelResumen"/>
+            </h:inputText>
+          </div>
+          <h:message for="efectivo" styleClass="campo-error"/>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <h:outputLabel for="digital" value="#{msg['cierre.caja.digital']}" styleClass="form-label"/>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-phone me-1"></i>#{msg['app.moneda']}</span>
+            <h:inputText id="digital"
+                         value="#{bean.cierre.digital}"
+                         styleClass="form-control"
+                         converterMessage="#{msg['val.monto.invalido']}"
+                         validatorMessage="#{msg['val.monto.invalido']}"
+                         pt:type="number" pt:step="0.01" pt:min="0" pt:placeholder="0.00">
+              <f:validateDoubleRange minimum="0.0"/>
+              <f:ajax event="change"
+                      listener="#{bean.recalcular}"
+                      execute=":formCierre:turno :formCierre:bloqueCalculo"
+                      render=":formCierre:panelResumen"/>
+            </h:inputText>
+          </div>
+          <h:message for="digital" styleClass="campo-error"/>
+        </div>
+      </div>
+    </div>
+  </h:panelGroup>
+
+  <!-- 5. Tarjetas de resumen y reglas de bono (actualizadas automáticamente por f:ajax) -->
+  <h:panelGroup id="panelResumen" layout="block">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="etiqueta">#{msg['cierre.resumen.venta']}</span>
+            <i class="bi bi-graph-up text-primary"></i>
+          </div>
+          <div class="valor text-primary">
+            #{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.ventaTotal)}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="etiqueta">#{msg['cierre.resumen.recaudado']}</span>
+            <i class="bi bi-wallet2 text-secondary"></i>
+          </div>
+          <div class="valor">
+            #{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.totalRecaudado)}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="etiqueta">#{msg['cierre.resumen.diferencia']}</span>
+            <i class="bi bi-arrow-left-right text-secondary"></i>
+          </div>
+          <div class="valor #{bean.cierre.diferencia gt 0.001 ? 'text-success' : (bean.cierre.diferencia lt -5 ? 'text-danger' : (bean.cierre.diferencia lt -0.001 ? 'text-warning' : 'text-info'))}">
+            #{msg['app.moneda']} #{localeBean.formatearDiferencia(bean.cierre.diferencia)}
+          </div>
+          <small class="text-secondary fw-semibold">
+            #{localeBean.traducirEstadoCaja(bean.cierre.estadoCaja)}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="etiqueta">#{msg['cierre.resumen.bono']}</span>
+            <i class="bi bi-award text-success"></i>
+          </div>
+          <div class="valor text-success">
+            #{msg['app.moneda']} #{localeBean.formatearMonto(bean.cierre.bonoTotal)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h:panelGroup rendered="#{not empty bean.cierre.reglasBono}" layout="block"
+                  styleClass="alert #{bean.cierre.diferencia lt -5 ? 'alert-danger' : 'alert-info'} small mb-4">
+      <div class="fw-bold mb-1">
+        <i class="bi bi-info-circle me-1"></i>#{msg['cierre.reglas.titulo']}
+      </div>
+      <ul class="mb-0 mt-1">
+        <ui:repeat value="#{bean.cierre.reglasBono}" var="regla">
+          <li>#{localeBean.formatearRegla(regla)}</li>
+        </ui:repeat>
+      </ul>
+    </h:panelGroup>
+  </h:panelGroup>
+
+</ui:composition>
